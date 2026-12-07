@@ -564,3 +564,85 @@
 .skelLineShort {
   width: 60%;
 }
+
+/* ─── Scattered Cards ─── */
+
+.scatterSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 8px;
+}
+
+.scatterDeck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.scatterCard {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  padding: 4px;
+  margin-left: -14px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--color-surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, z-index 0s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scatterCard:first-child {
+  margin-left: 0;
+}
+
+.scatterPos0 {
+  transform: rotate(-7deg) translateY(4px);
+}
+
+.scatterPos1 {
+  transform: rotate(5deg) translateY(-4px);
+}
+
+.scatterPos2 {
+  transform: rotate(-3deg) translateY(2px);
+}
+
+.scatterPos3 {
+  transform: rotate(6deg) translateY(-2px);
+}
+
+.scatterPos4 {
+  transform: rotate(-5deg) translateY(5px);
+}
+
+.scatterCard:hover {
+  transform: translateY(-6px) scale(1.06);
+  z-index: 2;
+}
+
+.scatterCardActive {
+  transform: translateY(-10px) scale(1.14) rotate(0deg);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+  z-index: 3;
+}
+
+.scatterImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scatterCaption {
+  font-family: var(--font-label-medium-font-family);
+  font-size: var(--font-label-medium-font-size);
+  color: var(--color-on-surface-variant);
+  margin: 0;
+  text-align: center;
+}
