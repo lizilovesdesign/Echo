@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
+import { Share08Icon, Copy01Icon, Tick02Icon } from 'hugeicons-react';
+import { Modal } from '../ui/Modal';
 import styles from './TopItemsView.module.css';
 
 type TabKey = 'artists' | 'tracks' | 'albums';
@@ -48,6 +50,8 @@ export function TopItemsView() {
   const [hasError, setHasError] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
   const [needsReauth, setNeedsReauth] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const switchTab = (tab: TabKey) => {
     // Clear stale data immediately so no stale items/state are processed under the new tab
@@ -62,7 +66,7 @@ export function TopItemsView() {
       setIsLoading(true);
       setHasError(false);
 
-      const response = await fetch(`/api/music/top-items?type=${tab}&time_range=${range}&limit=20`, {
+      const response = await fetch(`/api/music/top-items?type=${tab}&time_range=${range}&limit=5`, {
         cache: 'no-store',
       });
 
@@ -136,12 +140,44 @@ export function TopItemsView() {
     isCircle: isArtist,
   });
 
-  const displayItems = items.map(toDisplayItem);
+  const displayItems = items.slice(0, 5).map(toDisplayItem);
   const heroItem = displayItems.length > 0 ? displayItems[0] : null;
-  const collageImages = displayItems.map((item) => item.image).filter(Boolean).slice(0, 5);
   const activeTabConfig = TABS.find((tab) => tab.key === activeTab) ?? TABS[0];
   const activeRangeLabel = TIME_RANGES.find((range) => range.key === timeRangeKey)?.label ?? '';
   const itemNoun = activeTab === 'artists' ? 'artists' : activeTab === 'tracks' ? 'songs' : 'albums';
+
+  const shareText = [
+    `${TAB_HEADLINES[activeTab]} (${activeRangeLabel})`,
+    '',
+    ...displayItems.map((item, idx) =>
+      `${idx + 1}. ${item.name}${item.subtitle ? ` — ${item.subtitle}` : ''}`
+    ),
+  ].join('\n');
+
+  const handleCopyShare = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  const handleNativeShare = async () => {
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: TAB_HEADLINES[activeTab],
+          text: shareText,
+        });
+        return;
+      } catch {
+        // User cancelled or share failed; fall back to copy
+      }
+    }
+    await handleCopyShare();
+  };
 
   return (
     <div className={styles.wrapper}>
@@ -204,30 +240,29 @@ export function TopItemsView() {
         </div>
       ) : (
         <div className={styles.recapContainer}>
-          {/* Playful header */}
+          {/* Minimal header */}
           <div className={styles.recapHeader}>
-            <span className={styles.headlineEmoji} aria-hidden="true">
-              {activeTabConfig.emoji}
-            </span>
-            <h2 className={styles.recapHeadline}>{TAB_HEADLINES[activeTab]}</h2>
-            <p className={styles.recapSubtitle}>
-              {activeRangeLabel} · {displayItems.length} {itemNoun}
-            </p>
-            <div className={styles.waveform} aria-hidden="true">
-              <span className={styles.waveBar} />
-              <span className={styles.waveBar} />
-              <span className={styles.waveBar} />
-              <span className={styles.waveBar} />
-              <span className={styles.waveBar} />
+            <div className={styles.recapHeaderText}>
+              <h2 className={styles.recapHeadline}>{TAB_HEADLINES[activeTab]}</h2>
+              <p className={styles.recapSubtitle}>
+                {activeRangeLabel} · Top {displayItems.length} {itemNoun}
+              </p>
             </div>
+            <button
+              type="button"
+              className={styles.shareTrigger}
+              onClick={() => setIsShareOpen(true)}
+              aria-label="Share top items"
+              title="Share"
+            >
+              <Share08Icon size={18} />
+              <span>Share</span>
+            </button>
           </div>
 
-          {/* Hero Recap */}
+          {/* Minimal Hero */}
           {heroItem && (
             <div className={styles.heroSection}>
-              <span className={styles.heroWatermark} aria-hidden="true">
-                {activeTabConfig.emoji}
-              </span>
               <div className={`${styles.heroImageWrap} ${heroItem.isCircle ? styles.heroCircle : styles.heroSquare}`}>
                 {heroItem.image && (
                   <Image
@@ -240,9 +275,6 @@ export function TopItemsView() {
                     unoptimized
                   />
                 )}
-                <span className={styles.crownBadge} aria-hidden="true">
-                  👑
-                </span>
               </div>
               <div className={styles.heroMeta}>
                 <span className={styles.heroRank}>No. 1</span>
@@ -252,16 +284,10 @@ export function TopItemsView() {
             </div>
           )}
 
-          {/* Ranked List */}
+          {/* Top 5 Ranked List */}
           <ol className={styles.rankList} aria-label="Your top items">
             {displayItems.map((item, index) => (
-              <li
-                key={item.id}
-                className={`${styles.rankItem} ${index === 0 ? styles.rankFirst : ''} ${
-                  index === 1 ? styles.rankSecond : ''
-                } ${index === 2 ? styles.rankThird : ''}`}
-                style={{ animationDelay: `${index * 50 + 150}ms` }}
-              >
+              <li key={item.id} className={styles.rankItem}>
                 <div className={styles.rankNumber}>{index + 1}</div>
                 <div className={styles.rankContent}>
                   <div
@@ -272,7 +298,7 @@ export function TopItemsView() {
                         src={item.image}
                         alt=""
                         fill
-                        sizes="56px"
+                        sizes="44px"
                         className={styles.rankImage}
                         unoptimized
                       />
@@ -287,26 +313,63 @@ export function TopItemsView() {
             ))}
           </ol>
 
-          {/* Bottom Collage Grid */}
-          {collageImages.length > 0 && (
-            <div className={styles.collageBlock}>
-              <p className={styles.collageCaption}>On repeat lately</p>
-              <div className={styles.collageGrid} aria-hidden="true">
-                {collageImages.map((img, idx) => (
-                  <div key={`collage-${idx}`} className={styles.collageItem}>
-                    <Image
-                      src={img}
-                      alt=""
-                      width={64}
-                      height={64}
-                      className={styles.collageImage}
-                      unoptimized
-                    />
-                  </div>
-                ))}
+          <Modal
+            isOpen={isShareOpen}
+            onClose={() => setIsShareOpen(false)}
+            title="Share Top 5"
+          >
+            <div className={styles.shareModalBody}>
+              <div className={styles.shareCard}>
+                <div className={styles.shareCardHeader}>
+                  <span className={styles.shareCardTitle}>{TAB_HEADLINES[activeTab]}</span>
+                  <span className={styles.shareCardRange}>{activeRangeLabel}</span>
+                </div>
+                <ol className={styles.shareList}>
+                  {displayItems.map((item, idx) => (
+                    <li key={item.id} className={styles.shareRow}>
+                      <span className={styles.shareRank}>{idx + 1}</span>
+                      {item.image && (
+                        <Image
+                          src={item.image}
+                          alt=""
+                          width={32}
+                          height={32}
+                          className={`${styles.shareThumb} ${item.isCircle ? styles.circleImage : styles.squareImage}`}
+                          unoptimized
+                        />
+                      )}
+                      <div className={styles.shareItemText}>
+                        <span className={styles.shareItemName}>{item.name}</span>
+                        {item.subtitle && <span className={styles.shareItemSub}>{item.subtitle}</span>}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <div className={styles.shareCardFooter}>
+                  <span>{activeTabConfig.emoji} Echo</span>
+                </div>
+              </div>
+
+              <div className={styles.shareActions}>
+                <button
+                  type="button"
+                  className={styles.sharePrimaryBtn}
+                  onClick={handleNativeShare}
+                >
+                  <Share08Icon size={16} />
+                  <span>Share</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.shareSecondaryBtn}
+                  onClick={handleCopyShare}
+                >
+                  {copied ? <Tick02Icon size={16} /> : <Copy01Icon size={16} />}
+                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                </button>
               </div>
             </div>
-          )}
+          </Modal>
         </div>
       )}
     </div>
