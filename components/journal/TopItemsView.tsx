@@ -186,38 +186,34 @@ export function TopItemsView() {
     setIsDownloading(true);
     try {
       const canvas = document.createElement('canvas');
-      const width = 800;
-      const height = 960;
+      const width = 1080;
+      const height = 1350;
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // Minimalist light card background
+      // Soft paper background matching Echo's minimal aesthetic
       ctx.fillStyle = '#FAF9F6';
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle border
-      ctx.strokeStyle = '#E5E2DC';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(24, 24, width - 48, height - 48);
+      // Subtle warm ambient glow at top
+      const glow = ctx.createRadialGradient(width * 0.5, 120, 40, width * 0.5, 120, 560);
+      glow.addColorStop(0, 'rgba(230, 92, 0, 0.06)');
+      glow.addColorStop(1, 'rgba(250, 249, 246, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      const padX = 72;
 
       // Header
       ctx.fillStyle = '#1A1A1A';
-      ctx.font = '600 34px system-ui, -apple-system, sans-serif';
-      ctx.fillText(TAB_HEADLINES[activeTab], 64, 108);
+      ctx.font = '600 44px Satoshi, system-ui, -apple-system, sans-serif';
+      ctx.fillText(TAB_HEADLINES[activeTab], padX, 118);
 
       ctx.fillStyle = '#6B6860';
-      ctx.font = '400 20px system-ui, -apple-system, sans-serif';
-      ctx.fillText(`${activeRangeLabel} · Top ${displayItems.length}`, 64, 144);
-
-      // Divider
-      ctx.strokeStyle = '#E5E2DC';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(64, 176);
-      ctx.lineTo(width - 64, 176);
-      ctx.stroke();
+      ctx.font = '400 24px Satoshi, system-ui, -apple-system, sans-serif';
+      ctx.fillText(`${activeRangeLabel} · Top ${displayItems.length} ${itemNoun}`, padX, 158);
 
       // Load thumbnails with graceful CORS fallback
       const loadImg = (src: string) =>
@@ -232,19 +228,72 @@ export function TopItemsView() {
 
       const loadedImages = await Promise.all(displayItems.map((item) => loadImg(item.image)));
 
-      // Draw Top 5 rows
+      // ─── No. 1 Hero Card (matches .heroSection) ───
+      const hero = displayItems[0];
+      if (hero) {
+        const heroY = 204;
+        const heroH = 152;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.06)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.roundRect(padX, heroY, width - padX * 2, heroH, 20);
+        ctx.fill();
+        ctx.restore();
+
+        const artSize = 104;
+        const artX = padX + 24;
+        const artY = heroY + 24;
+        const heroImg = loadedImages[0];
+        ctx.save();
+        ctx.beginPath();
+        if (hero.isCircle) {
+          ctx.arc(artX + artSize / 2, artY + artSize / 2, artSize / 2, 0, Math.PI * 2);
+        } else {
+          ctx.roundRect(artX, artY, artSize, artSize, 14);
+        }
+        ctx.clip();
+        if (heroImg) {
+          ctx.drawImage(heroImg, artX, artY, artSize, artSize);
+        } else {
+          ctx.fillStyle = '#EAE7E1';
+          ctx.fillRect(artX, artY, artSize, artSize);
+        }
+        ctx.restore();
+
+        const textX = artX + artSize + 24;
+        ctx.fillStyle = '#D95D24';
+        ctx.font = '700 18px Satoshi, system-ui, -apple-system, sans-serif';
+        ctx.fillText('NO. 1', textX, heroY + 56);
+
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '600 32px Satoshi, system-ui, -apple-system, sans-serif';
+        const heroName = hero.name.length > 24 ? `${hero.name.slice(0, 23)}…` : hero.name;
+        ctx.fillText(heroName, textX, heroY + 96);
+
+        if (hero.subtitle) {
+          ctx.fillStyle = '#6B6860';
+          ctx.font = '400 22px Satoshi, system-ui, -apple-system, sans-serif';
+          const heroSub = hero.subtitle.length > 30 ? `${hero.subtitle.slice(0, 29)}…` : hero.subtitle;
+          ctx.fillText(heroSub, textX, heroY + 128);
+        }
+      }
+
+      // ─── Top 5 Ranked List (matches .rankList) ───
+      const listStartY = 400;
+      const rowH = 112;
       displayItems.forEach((item, idx) => {
-        const y = 230 + idx * 124;
+        const y = listStartY + idx * rowH;
 
-        // Rank number
         ctx.fillStyle = '#6B6860';
-        ctx.font = '600 24px system-ui, -apple-system, sans-serif';
-        ctx.fillText(`${idx + 1}`, 64, y + 48);
+        ctx.font = '600 24px Satoshi, system-ui, -apple-system, sans-serif';
+        ctx.fillText(`${idx + 1}`, padX + 8, y + 48);
 
-        // Thumbnail
-        const thumbX = 112;
-        const thumbY = y;
-        const thumbSize = 76;
+        const thumbX = padX + 56;
+        const thumbY = y + 8;
+        const thumbSize = 68;
         const img = loadedImages[idx];
         ctx.save();
         ctx.beginPath();
@@ -262,24 +311,79 @@ export function TopItemsView() {
         }
         ctx.restore();
 
-        // Name & subtitle
+        const infoX = thumbX + thumbSize + 22;
         ctx.fillStyle = '#1A1A1A';
-        ctx.font = '600 24px system-ui, -apple-system, sans-serif';
+        ctx.font = '500 26px Satoshi, system-ui, -apple-system, sans-serif';
         const maxName = item.name.length > 28 ? `${item.name.slice(0, 27)}…` : item.name;
-        ctx.fillText(maxName, 212, y + (item.subtitle ? 34 : 46));
+        ctx.fillText(maxName, infoX, y + (item.subtitle ? 38 : 50));
 
         if (item.subtitle) {
           ctx.fillStyle = '#6B6860';
-          ctx.font = '400 18px system-ui, -apple-system, sans-serif';
+          ctx.font = '400 20px Satoshi, system-ui, -apple-system, sans-serif';
           const maxSub = item.subtitle.length > 34 ? `${item.subtitle.slice(0, 33)}…` : item.subtitle;
-          ctx.fillText(maxSub, 212, y + 62);
+          ctx.fillText(maxSub, infoX, y + 68);
         }
+
+        if (idx < displayItems.length - 1) {
+          ctx.strokeStyle = 'rgba(26, 26, 26, 0.08)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padX, y + rowH - 8);
+          ctx.lineTo(width - padX, y + rowH - 8);
+          ctx.stroke();
+        }
+      });
+
+      // ─── Scattered Cards Deck (matches .scatterDeck) ───
+      const scatterTilts = [-7, 5, -3, 6, -5];
+      const scatterOffsets = [6, -6, 3, -3, 7];
+      const cardSize = 108;
+      const overlap = 22;
+      const totalDeckW = displayItems.length * cardSize - (displayItems.length - 1) * overlap;
+      const deckStartX = (width - totalDeckW) / 2;
+      const deckY = 1040;
+
+      displayItems.forEach((item, idx) => {
+        const img = loadedImages[idx];
+        const cx = deckStartX + idx * (cardSize - overlap) + cardSize / 2;
+        const cy = deckY + cardSize / 2 + (scatterOffsets[idx] ?? 0);
+        const angle = ((scatterTilts[idx] ?? 0) * Math.PI) / 180;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.roundRect(-cardSize / 2, -cardSize / 2, cardSize, cardSize, 18);
+        ctx.fill();
+
+        const inner = cardSize - 12;
+        ctx.shadowColor = 'transparent';
+        ctx.beginPath();
+        if (item.isCircle) {
+          ctx.arc(0, 0, inner / 2, 0, Math.PI * 2);
+        } else {
+          ctx.roundRect(-inner / 2, -inner / 2, inner, inner, 12);
+        }
+        ctx.clip();
+        if (img) {
+          ctx.drawImage(img, -inner / 2, -inner / 2, inner, inner);
+        } else {
+          ctx.fillStyle = '#EAE7E1';
+          ctx.fillRect(-inner / 2, -inner / 2, inner, inner);
+        }
+        ctx.restore();
       });
 
       // Footer
       ctx.fillStyle = '#6B6860';
-      ctx.font = '500 18px system-ui, -apple-system, sans-serif';
-      ctx.fillText(`${activeTabConfig.emoji} Echo`, 64, height - 64);
+      ctx.font = '500 22px Satoshi, system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${activeTabConfig.emoji} Echo`, width / 2, height - 64);
 
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) return;
