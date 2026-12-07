@@ -330,11 +330,19 @@ export function TopItemsView() {
         }
       });
 
+      // Subtle divider after 5th item
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(listX, height - 118);
+      ctx.lineTo(width - listX, height - 118);
+      ctx.stroke();
+
       // Minimal Echo Footer
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#6B6860';
+      ctx.fillStyle = '#A09D96';
       ctx.font = '500 22px Satoshi, system-ui, -apple-system, sans-serif';
-      ctx.fillText(`${activeTabConfig.emoji} Echo`, width / 2, height - 64);
+      ctx.fillText('Try Echo — music journal built for music lovers 💖', width / 2, height - 66);
 
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) return;
@@ -530,23 +538,42 @@ export function TopItemsView() {
             <div className={styles.shareModalBody}>
               <div className={styles.shareCard}>
                 <div className={styles.shareCardHeader}>
-                  <span className={styles.shareCardTitle}>{TAB_HEADLINES[activeTab]}</span>
                   <span className={styles.shareCardRange}>{activeRangeLabel}</span>
+                  <span className={styles.shareCardTitle}>
+                    {activeTab === 'artists' ? 'Top Artists' : activeTab === 'tracks' ? 'Top Songs' : 'Top Albums'}
+                  </span>
                 </div>
+
+                <div className={styles.shareFan} aria-hidden="true">
+                  {[4, 3, 2, 1, 0].map((idx) => {
+                    const item = displayItems[idx];
+                    if (!item) return null;
+                    return (
+                      <div
+                        key={`fan-${item.id}`}
+                        className={`${styles.shareFanItem} ${styles[`shareFanPos${idx}`] ?? ''} ${
+                          item.isCircle ? styles.circleImage : styles.squareImage
+                        }`}
+                      >
+                        {item.image && (
+                          <Image
+                            src={item.image}
+                            alt=""
+                            fill
+                            sizes="96px"
+                            className={styles.rankImage}
+                            unoptimized
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
                 <ol className={styles.shareList}>
                   {displayItems.map((item, idx) => (
                     <li key={item.id} className={styles.shareRow}>
                       <span className={styles.shareRank}>{idx + 1}</span>
-                      {item.image && (
-                        <Image
-                          src={item.image}
-                          alt=""
-                          width={32}
-                          height={32}
-                          className={`${styles.shareThumb} ${item.isCircle ? styles.circleImage : styles.squareImage}`}
-                          unoptimized
-                        />
-                      )}
                       <div className={styles.shareItemText}>
                         <span className={styles.shareItemName}>{item.name}</span>
                         {item.subtitle && <span className={styles.shareItemSub}>{item.subtitle}</span>}
@@ -555,7 +582,7 @@ export function TopItemsView() {
                   ))}
                 </ol>
                 <div className={styles.shareCardFooter}>
-                  <span>{activeTabConfig.emoji} Echo</span>
+                  <span>Try Echo — music journal built for music lovers 💖</span>
                 </div>
               </div>
 
