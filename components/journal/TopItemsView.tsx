@@ -181,24 +181,35 @@ export function TopItemsView() {
     await handleCopyShare();
   };
 
-  const handleDownloadImage = async () => {
+  const handleSaveImage = async () => {
     if (isDownloading || displayItems.length === 0) return;
     setIsDownloading(true);
     try {
+      // Ensure Echo's Satoshi font is loaded before drawing onto canvas
+      if (typeof document !== 'undefined' && document.fonts) {
+        await document.fonts.ready;
+        await Promise.allSettled([
+          document.fonts.load('700 68px Satoshi'),
+          document.fonts.load('600 36px Satoshi'),
+          document.fonts.load('500 28px Satoshi'),
+          document.fonts.load('400 22px Satoshi'),
+        ]);
+      }
+
       const canvas = document.createElement('canvas');
       const width = 1080;
-      const height = 1350;
+      const height = 1920;
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // Deep matte dark-mode background
+      // Deep matte dark-mode background (9:16 full-screen story)
       ctx.fillStyle = '#0D0D0D';
       ctx.fillRect(0, 0, width, height);
 
       // Subtle ambient glow behind the fanned hero
-      const glow = ctx.createRadialGradient(width / 2, 470, 40, width / 2, 470, 440);
+      const glow = ctx.createRadialGradient(width / 2, 650, 60, width / 2, 650, 520);
       glow.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
       glow.addColorStop(1, 'rgba(13, 13, 13, 0)');
       ctx.fillStyle = glow;
@@ -207,14 +218,14 @@ export function TopItemsView() {
       // Centered Header
       ctx.textAlign = 'center';
       ctx.fillStyle = '#A09D96';
-      ctx.font = '500 26px Satoshi, system-ui, -apple-system, sans-serif';
-      ctx.fillText(activeRangeLabel, width / 2, 132);
+      ctx.font = '500 30px Satoshi, sans-serif';
+      ctx.fillText(activeRangeLabel, width / 2, 240);
 
       ctx.fillStyle = '#FAF9F6';
-      ctx.font = '700 60px Satoshi, system-ui, -apple-system, sans-serif';
+      ctx.font = '700 72px Satoshi, sans-serif';
       const shortHeadline =
         activeTab === 'artists' ? 'Top Artists' : activeTab === 'tracks' ? 'Top Songs' : 'Top Albums';
-      ctx.fillText(shortHeadline, width / 2, 202);
+      ctx.fillText(shortHeadline, width / 2, 324);
 
       // Load thumbnails with graceful CORS fallback
       const loadImg = (src: string) =>
@@ -231,13 +242,13 @@ export function TopItemsView() {
 
       // ─── Fanned Podium Artwork (draw back-to-front: 5, 4, 3, 2, 1) ───
       const centerX = width / 2;
-      const centerY = 470;
+      const centerY = 640;
       const fanLayout = [
-        { idx: 4, dx: 350, size: 170 },
-        { idx: 3, dx: -350, size: 170 },
-        { idx: 2, dx: 205, size: 250 },
-        { idx: 1, dx: -205, size: 250 },
-        { idx: 0, dx: 0, size: 350 },
+        { idx: 4, dx: 360, size: 190 },
+        { idx: 3, dx: -360, size: 190 },
+        { idx: 2, dx: 215, size: 280 },
+        { idx: 1, dx: -215, size: 280 },
+        { idx: 0, dx: 0, size: 390 },
       ];
 
       fanLayout.forEach(({ idx, dx, size }) => {
@@ -246,12 +257,12 @@ export function TopItemsView() {
         const img = loadedImages[idx];
         const x = centerX + dx - size / 2;
         const y = centerY - size / 2;
-        const radius = item.isCircle ? size / 2 : 24;
+        const radius = item.isCircle ? size / 2 : 28;
 
         ctx.save();
         ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-        ctx.shadowBlur = 28;
-        ctx.shadowOffsetY = 10;
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 12;
 
         ctx.beginPath();
         if (item.isCircle) {
@@ -288,45 +299,45 @@ export function TopItemsView() {
           ctx.roundRect(x, y, size, size, radius);
         }
         ctx.strokeStyle = '#0D0D0D';
-        ctx.lineWidth = idx === 0 ? 6 : 4;
+        ctx.lineWidth = idx === 0 ? 7 : 5;
         ctx.stroke();
         ctx.restore();
       });
 
       // ─── Ranked List (1–5) ───
       ctx.textAlign = 'left';
-      const listX = 160;
-      const listStartY = 735;
-      const rowGap = 94;
+      const listX = 140;
+      const listStartY = 980;
+      const rowGap = 126;
 
       displayItems.forEach((item, idx) => {
         const y = listStartY + idx * rowGap;
-        const badgeSize = 52;
+        const badgeSize = 60;
 
         // Crisp white rounded-square rank badge
         ctx.fillStyle = '#FAF9F6';
         ctx.beginPath();
-        ctx.roundRect(listX, y, badgeSize, badgeSize, 12);
+        ctx.roundRect(listX, y, badgeSize, badgeSize, 14);
         ctx.fill();
 
         ctx.fillStyle = '#0D0D0D';
-        ctx.font = '700 26px Satoshi, system-ui, -apple-system, sans-serif';
+        ctx.font = '700 30px Satoshi, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${idx + 1}`, listX + badgeSize / 2, y + 35);
+        ctx.fillText(`${idx + 1}`, listX + badgeSize / 2, y + 40);
 
         // Item name (+ subtitle for songs/albums)
         ctx.textAlign = 'left';
         ctx.fillStyle = '#FAF9F6';
-        ctx.font = '600 32px Satoshi, system-ui, -apple-system, sans-serif';
-        const textX = listX + badgeSize + 28;
-        const maxName = item.name.length > 26 ? `${item.name.slice(0, 25)}…` : item.name;
-        ctx.fillText(maxName, textX, y + (item.subtitle ? 26 : 36));
+        ctx.font = '600 38px Satoshi, sans-serif';
+        const textX = listX + badgeSize + 32;
+        const maxName = item.name.length > 24 ? `${item.name.slice(0, 23)}…` : item.name;
+        ctx.fillText(maxName, textX, y + (item.subtitle ? 30 : 42));
 
         if (item.subtitle) {
           ctx.fillStyle = '#8E8B84';
-          ctx.font = '400 20px Satoshi, system-ui, -apple-system, sans-serif';
-          const maxSub = item.subtitle.length > 34 ? `${item.subtitle.slice(0, 33)}…` : item.subtitle;
-          ctx.fillText(maxSub, textX, y + 52);
+          ctx.font = '400 24px Satoshi, sans-serif';
+          const maxSub = item.subtitle.length > 32 ? `${item.subtitle.slice(0, 31)}…` : item.subtitle;
+          ctx.fillText(maxSub, textX, y + 62);
         }
       });
 
@@ -334,22 +345,41 @@ export function TopItemsView() {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(listX, height - 118);
-      ctx.lineTo(width - listX, height - 118);
+      ctx.moveTo(listX, height - 180);
+      ctx.lineTo(width - listX, height - 180);
       ctx.stroke();
 
       // Minimal Echo Footer
       ctx.textAlign = 'center';
       ctx.fillStyle = '#A09D96';
-      ctx.font = '500 22px Satoshi, system-ui, -apple-system, sans-serif';
-      ctx.fillText('Try Echo — music journal built for music lovers 💖', width / 2, height - 66);
+      ctx.font = '500 26px Satoshi, sans-serif';
+      ctx.fillText('Try Echo — music journal built for music lovers 💖', width / 2, height - 116);
 
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) return;
+
+      const fileName = `echo-top-5-${activeTab}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+
+      // Prefer native mobile share sheet so users can tap "Save Image" directly to their gallery
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.canShare &&
+        navigator.canShare({ files: [file] }) &&
+        navigator.share
+      ) {
+        try {
+          await navigator.share({ files: [file], title: TAB_HEADLINES[activeTab] });
+          return;
+        } catch {
+          // User cancelled or share failed; fall back to direct download
+        }
+      }
+
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `echo-top-5-${activeTab}.png`;
+      link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -598,11 +628,11 @@ export function TopItemsView() {
                 <button
                   type="button"
                   className={styles.shareSecondaryBtn}
-                  onClick={handleDownloadImage}
+                  onClick={handleSaveImage}
                   disabled={isDownloading}
                 >
                   <Download01Icon size={16} />
-                  <span>{isDownloading ? 'Saving...' : 'Download'}</span>
+                  <span>{isDownloading ? 'Saving...' : 'Save'}</span>
                 </button>
                 <button
                   type="button"
