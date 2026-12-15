@@ -185,14 +185,18 @@ export function TopItemsView() {
     if (isDownloading || displayItems.length === 0) return;
     setIsDownloading(true);
     try {
-      // Ensure Echo's Satoshi font is loaded before drawing onto canvas
+      // Resolve the actual computed font family from next/font/local (--font-satoshi)
+      const fontFamily =
+        (typeof window !== 'undefined' && getComputedStyle(document.body).fontFamily) ||
+        'Satoshi, sans-serif';
+
+      // Ensure Echo's Satoshi font weights (400, 500, 700) are loaded before drawing onto canvas
       if (typeof document !== 'undefined' && document.fonts) {
         await document.fonts.ready;
         await Promise.allSettled([
-          document.fonts.load('700 68px Satoshi'),
-          document.fonts.load('600 36px Satoshi'),
-          document.fonts.load('500 28px Satoshi'),
-          document.fonts.load('400 22px Satoshi'),
+          document.fonts.load(`700 72px ${fontFamily}`),
+          document.fonts.load(`500 30px ${fontFamily}`),
+          document.fonts.load(`400 24px ${fontFamily}`),
         ]);
       }
 
@@ -218,11 +222,11 @@ export function TopItemsView() {
       // Centered Header
       ctx.textAlign = 'center';
       ctx.fillStyle = '#A09D96';
-      ctx.font = '500 30px Satoshi, sans-serif';
+      ctx.font = `500 30px ${fontFamily}`;
       ctx.fillText(activeRangeLabel, width / 2, 240);
 
       ctx.fillStyle = '#FAF9F6';
-      ctx.font = '700 72px Satoshi, sans-serif';
+      ctx.font = `700 72px ${fontFamily}`;
       const shortHeadline =
         activeTab === 'artists' ? 'Top Artists' : activeTab === 'tracks' ? 'Top Songs' : 'Top Albums';
       ctx.fillText(shortHeadline, width / 2, 324);
@@ -321,21 +325,21 @@ export function TopItemsView() {
         ctx.fill();
 
         ctx.fillStyle = '#0D0D0D';
-        ctx.font = '700 30px Satoshi, sans-serif';
+        ctx.font = `700 30px ${fontFamily}`;
         ctx.textAlign = 'center';
         ctx.fillText(`${idx + 1}`, listX + badgeSize / 2, y + 40);
 
         // Item name (+ subtitle for songs/albums)
         ctx.textAlign = 'left';
         ctx.fillStyle = '#FAF9F6';
-        ctx.font = '600 38px Satoshi, sans-serif';
+        ctx.font = `700 38px ${fontFamily}`;
         const textX = listX + badgeSize + 32;
         const maxName = item.name.length > 24 ? `${item.name.slice(0, 23)}…` : item.name;
         ctx.fillText(maxName, textX, y + (item.subtitle ? 30 : 42));
 
         if (item.subtitle) {
           ctx.fillStyle = '#8E8B84';
-          ctx.font = '400 24px Satoshi, sans-serif';
+          ctx.font = `400 24px ${fontFamily}`;
           const maxSub = item.subtitle.length > 32 ? `${item.subtitle.slice(0, 31)}…` : item.subtitle;
           ctx.fillText(maxSub, textX, y + 62);
         }
@@ -352,7 +356,7 @@ export function TopItemsView() {
       // Minimal Echo Footer
       ctx.textAlign = 'center';
       ctx.fillStyle = '#A09D96';
-      ctx.font = '500 26px Satoshi, sans-serif';
+      ctx.font = `500 26px ${fontFamily}`;
       ctx.fillText('Try Echo — music journal built for music lovers 💖', width / 2, height - 116);
 
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
