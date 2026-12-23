@@ -46,11 +46,6 @@ export default function LandingPage() {
             </span>
             <span>Echo</span>
           </div>
-          <div className={styles.actions}>
-            <Link href="/login" className={styles.loginLink}>
-              Log in
-            </Link>
-          </div>
         </header>
 
         {/* ── Asymmetric Editorial Hero ────────────────────────────────── */}
@@ -82,6 +77,9 @@ export default function LandingPage() {
             <FadeUpItem delay={0.24}>
               <div className={styles.ctaRow}>
                 <HeroCta />
+                <Link href="/login" className={styles.secondaryCta}>
+                  Log in
+                </Link>
               </div>
             </FadeUpItem>
 

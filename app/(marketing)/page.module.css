@@ -191,7 +191,7 @@
 
 .ctaRow {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 12px;
   margin-top: 4px;
