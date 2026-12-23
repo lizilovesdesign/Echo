@@ -25,15 +25,18 @@
 
 .input {
   width: 100%;
-  min-height: 48px;
+  min-height: 50px;
   padding: 12px 40px 12px 44px;
-  border-radius: 24px;
-  border: 1px solid transparent;
-  background-color: var(--color-surface-container-low);
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--color-outline-variant) 55%, transparent);
+  background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   color: var(--color-on-surface);
   font-family: var(--font-body-large-font-family);
   font-size: var(--font-body-large-font-size);
   outline: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
 .input:focus {
