@@ -11,13 +11,13 @@
   right: 0;
   z-index: 100;
 
-  background-color: var(--color-surface-container-lowest);
-  border-top: 1px solid var(--color-outline-variant);
+  background-color: color-mix(in srgb, var(--color-surface) 76%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-outline-variant) 60%, transparent);
 
   padding-bottom: env(safe-area-inset-bottom, 0px);
 
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .inner {
@@ -75,9 +75,18 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
   text-decoration: none;
-  box-shadow: 0 4px 16px hsla(9, 100%, 70%, 0.4);
+  box-shadow: 0 8px 24px hsla(9, 100%, 70%, 0.45);
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.fab:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+.fab:active {
+  transform: scale(0.95);
 }
 
 /* ─── Desktop sidebar ─── */
@@ -100,8 +109,10 @@
     bottom: 12px;
     width: 220px;
     z-index: 100;
-    background-color: var(--color-surface);
-    border-right: 1px solid var(--color-outline-variant);
+    background-color: color-mix(in srgb, var(--color-surface) 74%, transparent);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid color-mix(in srgb, var(--color-outline-variant) 55%, transparent);
     border-radius: 0 16px 16px 0;
     padding: 20px 12px;
     overflow-y: auto;

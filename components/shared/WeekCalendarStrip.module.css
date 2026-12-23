@@ -19,8 +19,11 @@
   min-width: 40px;
   padding: 8px 4px;
   border-radius: 12px;
+  background-color: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   cursor: default;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .dayAbbrev {

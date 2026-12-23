@@ -19,6 +19,7 @@ export default async function JournalLayout({ children }: { children: React.Reac
 
   return (
     <div className={styles.container}>
+      <div className={styles.backdrop} aria-hidden="true" />
       <main className={styles.main}>{children}</main>
       <BottomNav />
     </div>
