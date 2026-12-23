@@ -4,6 +4,15 @@
   padding: 4px 0 12px;
 }
 
+.monthLabel {
+  font-family: var(--font-label-medium-font-family);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-on-surface-variant);
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
 .days {
   display: flex;
   justify-content: space-between;

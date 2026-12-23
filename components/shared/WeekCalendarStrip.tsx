@@ -24,8 +24,14 @@ export function WeekCalendarStrip() {
   const [today] = useState(() => new Date());
   const days = useMemo(() => getWeekDays(today), [today]);
 
+  const monthLabel = useMemo(
+    () => today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    [today]
+  );
+
   return (
     <section className={styles.strip} aria-label="Weekly calendar">
+      <p className={styles.monthLabel}>{monthLabel}</p>
       <div className={styles.days}>
         {days.map(({ dayAbbrev, date, fullDate }) => {
           const isToday =

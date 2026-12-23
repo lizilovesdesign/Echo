@@ -82,9 +82,6 @@ export default function LandingPage() {
             <FadeUpItem delay={0.24}>
               <div className={styles.ctaRow}>
                 <HeroCta />
-                <Link href="/login" className={styles.secondaryCta}>
-                  Sign in
-                </Link>
               </div>
             </FadeUpItem>
 
