@@ -6,9 +6,10 @@ import { startAuthentication } from '@simplewebauthn/browser';
 import {
   ArrowLeft01Icon,
   FingerPrintIcon,
-  LockIcon,
+  Tick02Icon,
 } from 'hugeicons-react';
 
+import { EchoLogo } from '@/components/shared/EchoLogo';
 import { createBrowserSupabaseClient } from '@/lib/supabase-client';
 
 import styles from './AppLockGate.module.css';
@@ -35,6 +36,7 @@ export function AppLockGate({
   const [isHydrated, setIsHydrated] = useState(false);
   const [pin, setPin] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
+  const [hasErrorShake, setHasErrorShake] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -54,6 +56,16 @@ export function AppLockGate({
     setIsLocked(false);
     setPin('');
     setErrorMsg('');
+    setHasErrorShake(false);
+  }, []);
+
+  const triggerError = useCallback((message: string) => {
+    setErrorMsg(message);
+    setHasErrorShake(true);
+    window.setTimeout(() => {
+      setHasErrorShake(false);
+      setPin('');
+    }, 360);
   }, []);
 
   const verifyPin = useCallback(async (candidatePin: string) => {
@@ -69,18 +81,16 @@ export function AppLockGate({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setErrorMsg(json.error?.message ?? 'Incorrect PIN.');
-        setPin('');
+        triggerError(json.error?.message ?? 'Incorrect PIN');
         return;
       }
       markUnlocked();
     } catch {
-      setErrorMsg('Unable to verify PIN. Please try again.');
-      setPin('');
+      triggerError('Unable to verify PIN.');
     } finally {
       setIsVerifying(false);
     }
-  }, [isVerifying, markUnlocked]);
+  }, [isVerifying, markUnlocked, triggerError]);
 
   const handleDigit = useCallback((digit: string) => {
     if (isVerifying) return;
@@ -96,6 +106,24 @@ export function AppLockGate({
     setErrorMsg('');
     setPin((prev) => prev.slice(0, -1));
   }, [isVerifying]);
+
+  // Allow desktop users to type their PIN directly with the keyboard
+  useEffect(() => {
+    if (!isHydrated || !isLocked || !initialHasPin) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key >= '0' && event.key <= '9') {
+        handleDigit(event.key);
+      } else if (event.key === 'Backspace') {
+        handleBackspace();
+      } else if (event.key === 'Enter' && pin.length >= 4) {
+        verifyPin(pin);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleBackspace, handleDigit, initialHasPin, isHydrated, isLocked, pin, verifyPin]);
 
   const handleBiometricUnlock = useCallback(async () => {
     if (isVerifying) return;
@@ -124,7 +152,7 @@ export function AppLockGate({
 
       markUnlocked();
     } catch {
-      setErrorMsg('Biometric unlock cancelled or unavailable.');
+      setErrorMsg('Biometric unlock cancelled.');
     } finally {
       setIsVerifying(false);
     }
@@ -147,26 +175,30 @@ export function AppLockGate({
 
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Unlock Echo">
-      <div className={styles.card}>
+      <div className={styles.backdrop} aria-hidden="true" />
+      <div className={styles.scrim} aria-hidden="true" />
+
+      <div className={styles.shell}>
         <div className={styles.brand}>
-          <div className={styles.iconBadge}>
-            <LockIcon size={24} />
+          <div className={styles.logoBadge}>
+            <EchoLogo size={24} />
           </div>
-          <h1 className={styles.title}>Unlock Echo</h1>
+          <h1 className={styles.title}>Echo</h1>
           <p className={styles.subtitle}>
-            {initialHasPin
-              ? 'Enter your PIN to access your private archive.'
-              : 'Use Face ID or fingerprint to continue.'}
+            {initialHasPin ? 'Enter your PIN' : 'Verify to open your journal'}
           </p>
         </div>
 
         {initialHasPin && (
-          <>
-            <div className={styles.dots} aria-label={`PIN length ${pin.length}`}>
+          <div className={styles.pinArea}>
+            <div
+              className={`${styles.dots} ${hasErrorShake ? styles.dotsShake : ''}`}
+              aria-label={`PIN length ${pin.length}`}
+            >
               {[0, 1, 2, 3, 4, 5].map((index) => (
                 <span
                   key={index}
-                  className={`${styles.dot} ${index < pin.length ? styles.dotFilled : ''}`}
+                  className={`${styles.dot} ${index < pin.length ? styles.dotFilled : ''} ${hasErrorShake && index < pin.length ? styles.dotError : ''}`}
                 />
               ))}
             </div>
@@ -209,26 +241,26 @@ export function AppLockGate({
                 disabled={isVerifying || pin.length < 4}
                 aria-label="Unlock with PIN"
               >
-                OK
+                <Tick02Icon size={22} />
               </button>
             </div>
-          </>
+          </div>
         )}
 
         {!initialHasPin && errorMsg && (
           <p className={styles.error} role="alert">{errorMsg}</p>
         )}
 
-        <div className={styles.actions}>
+        <div className={styles.footerActions}>
           {initialHasBiometrics && (
             <button
               type="button"
-              className={styles.biometricBtn}
+              className={initialHasPin ? styles.biometricInline : styles.biometricBtn}
               onClick={handleBiometricUnlock}
               disabled={isVerifying}
             >
-              <FingerPrintIcon size={20} />
-              <span>{isVerifying ? 'Verifying...' : 'Unlock with Face ID / Fingerprint'}</span>
+              <FingerPrintIcon size={18} />
+              <span>{isVerifying ? 'Verifying...' : 'Use Face ID / Fingerprint'}</span>
             </button>
           )}
           <button
@@ -237,7 +269,7 @@ export function AppLockGate({
             onClick={handleUsePassword}
             disabled={isVerifying}
           >
-            Forgot PIN? Sign in with password
+            Sign in with password
           </button>
         </div>
       </div>
