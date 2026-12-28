@@ -6,7 +6,6 @@ import { startAuthentication } from '@simplewebauthn/browser';
 import {
   ArrowLeft01Icon,
   FingerPrintIcon,
-  Tick02Icon,
 } from 'hugeicons-react';
 
 import { EchoLogo } from '@/components/shared/EchoLogo';
@@ -106,6 +105,21 @@ export function AppLockGate({
     setErrorMsg('');
     setPin((prev) => prev.slice(0, -1));
   }, [isVerifying]);
+
+  // Auto-verify once the user finishes entering their PIN (no OK button needed).
+  // Wait briefly on 4–5 digits so users with longer PINs can keep typing; verify
+  // immediately on the 6th digit.
+  useEffect(() => {
+    if (!isHydrated || !isLocked || !initialHasPin || isVerifying) return;
+    if (pin.length < 4) return;
+
+    const delayMs = pin.length === 6 ? 0 : 450;
+    const timer = window.setTimeout(() => {
+      verifyPin(pin);
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [initialHasPin, isHydrated, isLocked, isVerifying, pin, verifyPin]);
 
   // Allow desktop users to type their PIN directly with the keyboard
   useEffect(() => {
@@ -217,15 +231,19 @@ export function AppLockGate({
                   {digit}
                 </button>
               ))}
-              <button
-                type="button"
-                className={`${styles.key} ${styles.keyGhost}`}
-                onClick={handleBackspace}
-                disabled={isVerifying || pin.length === 0}
-                aria-label="Delete last digit"
-              >
-                <ArrowLeft01Icon size={22} />
-              </button>
+              {initialHasBiometrics ? (
+                <button
+                  type="button"
+                  className={`${styles.key} ${styles.keyGhost}`}
+                  onClick={handleBiometricUnlock}
+                  disabled={isVerifying}
+                  aria-label="Unlock with Face ID or Fingerprint"
+                >
+                  <FingerPrintIcon size={24} />
+                </button>
+              ) : (
+                <span aria-hidden="true" />
+              )}
               <button
                 type="button"
                 className={styles.key}
@@ -236,12 +254,12 @@ export function AppLockGate({
               </button>
               <button
                 type="button"
-                className={`${styles.key} ${styles.keyPrimary}`}
-                onClick={() => verifyPin(pin)}
-                disabled={isVerifying || pin.length < 4}
-                aria-label="Unlock with PIN"
+                className={`${styles.key} ${styles.keyGhost}`}
+                onClick={handleBackspace}
+                disabled={isVerifying || pin.length === 0}
+                aria-label="Delete last digit"
               >
-                <Tick02Icon size={22} />
+                <ArrowLeft01Icon size={22} />
               </button>
             </div>
           </div>
@@ -252,10 +270,10 @@ export function AppLockGate({
         )}
 
         <div className={styles.footerActions}>
-          {initialHasBiometrics && (
+          {!initialHasPin && initialHasBiometrics && (
             <button
               type="button"
-              className={initialHasPin ? styles.biometricInline : styles.biometricBtn}
+              className={styles.biometricBtn}
               onClick={handleBiometricUnlock}
               disabled={isVerifying}
             >

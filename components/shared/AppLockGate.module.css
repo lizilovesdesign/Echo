@@ -190,21 +190,6 @@
   color: var(--color-on-surface);
 }
 
-.keyPrimary {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  border-color: transparent;
-  font-family: var(--font-label-medium-font-family);
-  font-size: var(--font-label-medium-font-size);
-  font-weight: 600;
-}
-
-.keyPrimary:hover:not(:disabled) {
-  background-color: var(--color-primary);
-  border-color: transparent;
-  opacity: 0.92;
-}
-
 .footerActions {
   display: flex;
   flex-direction: column;
@@ -239,28 +224,6 @@
 
 .biometricBtn:active:not(:disabled) {
   transform: scale(0.98);
-}
-
-.biometricInline {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: var(--color-primary);
-  font-family: var(--font-label-medium-font-family);
-  font-size: var(--font-label-medium-font-size);
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
-.biometricInline:hover:not(:disabled) {
-  opacity: 0.8;
 }
 
 .fallbackLink {
