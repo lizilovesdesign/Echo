@@ -2,7 +2,6 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  MusicNote01Icon,
   LockKeyIcon,
   HeadphonesIcon,
   Search01Icon,
@@ -10,6 +9,7 @@ import {
   ChartHistogramIcon,
   MusicNote02Icon,
 } from 'hugeicons-react';
+import { EchoLogo } from '@/components/shared/EchoLogo';
 import { HeroCta, FooterHeart } from '@/components/marketing/MarketingInteractive';
 import { HeroAnimator, FadeUpItem } from '@/components/marketing/LandingAnimations';
 import styles from './page.module.css';
@@ -41,7 +41,7 @@ export default function LandingPage() {
         <header className={styles.header}>
           <div className={styles.logo}>
             <span className={styles.logoBadge}>
-              <MusicNote01Icon size={16} />
+              <EchoLogo size={18} />
             </span>
             <span>Echo</span>
           </div>

@@ -2,7 +2,8 @@
 
 import React, { useState, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { MusicNote01Icon, ArrowLeft01Icon, ViewIcon, ViewOffIcon } from 'hugeicons-react';
+import { ArrowLeft01Icon, ViewIcon, ViewOffIcon } from 'hugeicons-react';
+import { EchoLogo } from '@/components/shared/EchoLogo';
 import { createBrowserSupabaseClient } from '@/lib/supabase-client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -223,7 +224,7 @@ function LoginPageContent() {
     <div className={styles.container}>
       <header className={styles.header}>
         <div className={styles.logo} onClick={() => router.push('/')} style={{ cursor: 'pointer' }}>
-          <MusicNote01Icon className={styles.logoIcon} />
+          <EchoLogo size={24} className={styles.logoIcon} />
           <span>Echo</span>
         </div>
       </header>
