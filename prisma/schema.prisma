@@ -13,11 +13,47 @@ model User {
   createdAt DateTime    @default(now())
   entries   EchoEntry[]
 
-  spotifyRefreshToken  String?   @map("spotify_refresh_token")
-  spotifyAccessToken   String?   @map("spotify_access_token")
+  spotifyRefreshToken   String?   @map("spotify_refresh_token")
+  spotifyAccessToken    String?   @map("spotify_access_token")
   spotifyTokenExpiresAt DateTime? @map("spotify_token_expires_at")
 
+  pinHash             String?              @map("pin_hash")
+  pinFailedAttempts   Int                  @default(0) @map("pin_failed_attempts")
+  pinLockedUntil      DateTime?            @map("pin_locked_until")
+  webauthnCredentials WebAuthnCredential[]
+  webauthnChallenges  WebAuthnChallenge[]
+
   @@map("users")
+}
+
+model WebAuthnCredential {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  credentialId String   @unique @map("credential_id")
+  publicKey    Bytes    @map("public_key")
+  counter      BigInt   @default(0)
+  deviceName   String?  @map("device_name")
+  transports   String[] @default([])
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("webauthn_credentials")
+}
+
+model WebAuthnChallenge {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  challenge String
+  type      String
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("webauthn_challenges")
 }
 
 enum MoodTag {

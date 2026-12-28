@@ -10,6 +10,10 @@ const SENSITIVE_FIELDS = new Set([
   'refreshToken',
   'moodTag',
   'mood',
+  'pin',
+  'pinHash',
+  'newPin',
+  'currentPin',
 ]);
 
 function sanitizeMeta(obj: unknown): unknown {

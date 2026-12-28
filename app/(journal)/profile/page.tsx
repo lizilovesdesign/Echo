@@ -169,6 +169,14 @@ export default function ProfilePage() {
           </span>
           <span className={styles.actionChevron}>→</span>
         </Link>
+
+        <Link href="/profile/security" className={styles.actionRow}>
+          <span className={styles.actionInfo}>
+            <LockIcon size={18} className={styles.actionIcon} />
+            <span>PIN &amp; Biometrics</span>
+          </span>
+          <span className={styles.actionChevron}>→</span>
+        </Link>
       </div>
 
       <div className={styles.sectionCard}>
