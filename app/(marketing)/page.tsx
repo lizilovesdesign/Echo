@@ -5,7 +5,6 @@ import {
   MusicNote01Icon,
   LockKeyIcon,
   HeadphonesIcon,
-  SparklesIcon,
   Search01Icon,
   FavouriteIcon,
   ChartHistogramIcon,
@@ -80,23 +79,6 @@ export default function LandingPage() {
                 <Link href="/login" className={styles.secondaryCta}>
                   Log in
                 </Link>
-              </div>
-            </FadeUpItem>
-
-            <FadeUpItem delay={0.32}>
-              <div className={styles.trustRow}>
-                <span className={styles.trustItem}>
-                  <MusicNote02Icon size={14} />
-                  <span>Spotify Verified</span>
-                </span>
-                <span className={styles.trustItem}>
-                  <SparklesIcon size={14} />
-                  <span>9 Mood Tags</span>
-                </span>
-                <span className={styles.trustItem}>
-                  <LockKeyIcon size={14} />
-                  <span>100% Private</span>
-                </span>
               </div>
             </FadeUpItem>
           </HeroAnimator>
